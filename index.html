@@ -439,16 +439,19 @@
 
         // 遊戲基本設定
         const prizeConfig = [
-            { id: 'A', name: 'A賞 奇犽 模型', image: 'https://img.toy-people.com/member/177725888741_1200.png', total: 1 },
-            { id: 'B', name: 'B賞 桀諾 模型', image: 'https://img.toy-people.com/member/17772588979_1200.png', total: 2 },
-            { id: 'C', name: 'C賞 席巴 模型', image: 'https://img.toy-people.com/member/177725886949_1200.png', total: 5 },
-            { id: 'D', name: 'D賞 溜溜球造型碟子', image: 'https://img.toy-people.com/member/177725887240_1200.png', total: 6 },
-            { id: 'E', name: 'E賞 揍敵客家族海報', image: 'https://img.toy-people.com/member/177725891850_1200.png', total: 6 }
+            { id: 'A', name: 'A賞 滑板 7 犽 模型', image: 'https://img.toy-people.com/member/177725888741_1200.png', total: 1 },
+            { id: 'B', name: 'B賞 小公仔', image: 'https://img.toy-people.com/member/17772588979_1200.png', total: 2 },
+            { id: 'C', name: 'C賞 橡膠製品收藏', image: 'https://img.toy-people.com/member/177725886949_1200.png', total: 5 },
+            { id: 'D', name: 'D賞 切模便條紙收藏', image: 'https://img.toy-people.com/member/177725887240_1200.png', total: 6 },
+            { id: 'E', name: 'E賞 超棒貼紙組', image: 'https://img.toy-people.com/member/177725891850_1200.png', total: 6 }
         ];
+
+        // 最後賞（當所有籤都被抽完的那一刻，觸發最後一抽的人額外獲得）
         const lastOnePrize = {
-            name: '最後賞 獸化型態 模型',
-            image: 'https://img.toy-people.com/member/177725892548_1200.png'
+            name: '最後賞 世誠穿過的內褲',
+            image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9_8yZs_SWFh5mknc-2Aj-MmKt18Po42mg8Q&s'
         };
+
 
         // 本地遊戲狀態暫存 (會與 Firebase 同步)
         let localGameState = {
