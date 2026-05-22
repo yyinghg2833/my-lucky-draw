@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>好友專屬一番賞 - 揍敵客篇</title>
+    <style>
+        /* 基礎網頁排版設計 - 暗黑獵人風格 */
+        body {
+            font-family: '微軟正黑體', 'Arial Black', sans-serif;
+            background-color: #050505; /* 深邃黑底 */
+            background-image: radial-gradient(circle at center top, #112a46 0%, #050505 80%); /* 幽暗的藍色漸層 */
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 標題加上霓虹發光效果 */
+        h1 {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 36px;
+            font-style: italic;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #00e5ff, 0 0 20px #00e5ff; /* 閃電藍發光 */
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #00e5ff;
+            margin-bottom: 25px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .prize-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 650px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        @media (min-width: 600px) {
+            .prize-container { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .prize-card {
+            background: rgba(15, 23, 42, 0.8); /* 半透明深藍背板 */
+            border: 1px solid #00e5ff; /* 閃電藍邊框 */
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prize-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: #00e5ff;
+        }
+
+        .prize-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 4px;
+            background-color: #000;
+            border: 1px solid #333;
+        }
+
+        .prize-card h3 {
+            margin: 10px 0 5px;
+            font-size: 15px;
+            color: #fff;
+            text-shadow: 0 0 5px rgba(0,229,255,0.5);
+        }
+
+        .prize-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .sold-out-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            color: #ff3333; /* 完售用紅色呈現反差 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            border-radius: 8px;
+            display: none;
+            text-shadow: 0 0 10px #ff0000;
+            backdrop-filter: blur(2px);
+        }
+
+        .tickets-area {
+            width: 100%;
+            max-width: 650px;
+            margin: 0 auto 20px;
+            text-align: center;
+        }
+
+        .tickets-area h2 {
+            color: #00e5ff;
+            font-size: 16px;
+            margin-bottom: 20px;
+            background: rgba(0, 229, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 4px;
+            border: 1px solid #00e5ff;
+            display: inline-block;
+            letter-spacing: 1px;
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            background: rgba(10, 15, 25, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+        }
+
+        @media (min-width: 600px) {
+            .ticket-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+
+        .ticket {
+            aspect-ratio: 1 / 1.3;
+            background: repeating-linear-gradient(
+                45deg,
+                #111,
+                #111 10px,
+                #1a1a1a 10px,
+                #1a1a1a 20px
+            );
+            border: 2px dashed #00e5ff;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #00e5ff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .ticket:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+            border-style: solid;
+        }
+
+        .ticket.opened {
+            background: #0f172a;
+            border: 2px solid #1e293b;
+            color: #475569;
+            cursor: not-allowed;
+            transform: scale(0.95);
+            box-shadow: inset 2px 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        .ticket.opened:hover { transform: scale(0.95); }
+
+        .status {
+            text-align: center;
+            margin: 10px 0 25px;
+            font-size: 16px;
+            color: #ccc;
+            background: #111;
+            padding: 8px 25px;
+            border-radius: 4px;
+            border: 1px solid #333;
+            display: inline-block;
+        }
+
+        .modal {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 2px solid #00e5ff;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content img {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 1px solid #334155;
+        }
+
+        .modal-content h2 { color: #00e5ff; margin-top: 0; font-style: italic; }
+        .modal-content p { color: #fff; font-size: 18px; font-weight: bold; }
+
+        .close-btn {
+            background: #00e5ff;
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s;
+        }
+        .close-btn:hover { background: #fff; box-shadow: 0 0 15px #00e5ff; }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.2s;
+        }
+        .reset-btn:hover { border-color: #ff3333; color: #ff3333; }
+
+        /* 撕籤互動層 (暗黑機甲風) */
+        .tear-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+        }
+
+        .tear-ticket-container {
+            position: relative;
+            width: 300px;
+            height: 180px;
+            cursor: grab;
+            user-select: none;
+            transform: scale(1.1);
+            border-radius: 4px;
+        }
+
+        .tear-ticket-container:active { cursor: grabbing; }
+
+        .tear-ticket-base {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #050505;
+            border: 2px solid #333;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 90px;
+            font-weight: 900;
+            color: #00e5ff; /* 發光藍字 */
+            text-shadow: 0 0 20px rgba(0,229,255,0.8);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .tear-ticket-cover {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                #0f172a,
+                #0f172a 10px,
+                #1e293b 10px,
+                #1e293b 20px
+            );
+            border: 3px dashed #00e5ff;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #00e5ff;
+            z-index: 2;
+            clip-path: inset(0 0 0 0);
+        }
+
+        .tear-line {
+            position: absolute;
+            left: 45px;
+            top: 0; bottom: 0;
+            border-left: 3px dotted #00e5ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tear-line::after {
+            content: "PULL ▼";
+            position: absolute;
+            left: -35px; /* 將文字推到虛線左側的區塊內 */
+            font-size: 16px;
+            font-weight: 900;
+            color: #000;
+            background: #00e5ff;
+            padding: 4px 10px;
+            border-radius: 2px;
+            box-shadow: 0 0 10px #00e5ff;
+            transform: rotate(-90deg); /* 旋轉成直立文字 */
+            letter-spacing: 2px;
+        }
+
+        .tear-flap {
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%;
+            width: 0px;
+            background: linear-gradient(to right, transparent, rgba(0,0,0,0.8), #334155);
+            border-right: 1px solid #64748b;
+            box-shadow: 15px 0 25px rgba(0,0,0,0.9);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .tear-instruction {
+            color: #00e5ff;
+            margin-top: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0,229,255,0.5);
+            pointer-events: none;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.5; }
+        }
+
+        /* 新增：大獎與最後賞專屬的劇烈抖動特效 */
+        @keyframes intenseShake {
+            0% { transform: scale(1.1) translate(0, 0) rotate(0deg); }
+            10% { transform: scale(1.1) translate(-2px, -2px) rotate(-2deg); }
+            20% { transform: scale(1.1) translate(2px, -1px) rotate(2deg); }
+            30% { transform: scale(1.1) translate(-2px, 1px) rotate(-1deg); }
+            40% { transform: scale(1.1) translate(2px, 2px) rotate(1deg); }
+            50% { transform: scale(1.1) translate(-1px, -2px) rotate(-2deg); }
+            60% { transform: scale(1.1) translate(1px, -1px) rotate(2deg); }
+            70% { transform: scale(1.1) translate(-2px, 2px) rotate(-1deg); }
+            80% { transform: scale(1.1) translate(2px, -2px) rotate(1deg); }
+            90% { transform: scale(1.1) translate(-1px, 1px) rotate(-2deg); }
+            100% { transform: scale(1.1) translate(0, 0) rotate(0deg); }
+        }
+
+        .shake-intense {
+            animation: intenseShake 0.3s cubic-bezier(.36,.07,.19,.97) infinite;
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.8), inset 0 0 20px rgba(0, 229, 255, 0.5); /* 增加發光感 */
+        }
+    </style>
+</head>
+<body>
+    <h1>一番くじ</h1>
+    <div class="subtitle">HUNTER×HUNTER - 揍敵客家族篇 (總共 20 抽)</div>
+
+    <div class="prize-container" id="prize-container"></div>
+    <div class="status">剩餘能量：<span id="remain-count" style="color:#00e5ff; font-weight:bold;">20</span> / 20</div>
+
+    <div class="tickets-area">
+        <h2>⚡ 選擇你的命運 ⚡</h2>
+        <div id="tickets-container" class="ticket-grid"></div>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">重置世界線 (重新洗牌)</button>
+
+    <div class="tear-overlay" id="tear-overlay">
+        <div class="tear-ticket-container" id="tear-ticket-container">
+            <div class="tear-ticket-base" id="tear-ticket-base">A</div>
+            <div class="tear-ticket-cover" id="tear-ticket-cover">
+                <span id="tear-cover-text" style="font-size: 60px; text-shadow: 0 0 10px #00e5ff;">×</span>
+                <div class="tear-line"></div>
+            </div>
+            <div class="tear-flap" id="tear-flap"></div>
+        </div>
+        <div class="tear-instruction">👉 抓住虛線向右撕開...</div>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <h2 id="result-title">🎯 獵取成功！</h2>
+            <img id="result-img" src="" alt="獎品圖片">
+            <p id="result-name">獎品名稱</p>
+            <button class="close-btn" onclick="closeModal()">確認收納</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🛠️ 1. 教學：如何修改獎品內容？
+        // ==========================================
+        // 往下看這個 `prizeConfig` 陣列，這就是決定有什麼獎品的地方！
+        // 
+        // 欄位說明：
+        // id:    獎項代號 (例如 'A', 'B', 'C')，會顯示在撕開的籤紙上。
+        // name:  獎品名稱。
+        // image: 圖片網址。你可以去 Google 搜尋圖片，右鍵「複製圖片位址」貼到單引號裡面。
+        // total: 這個獎品總共有幾個？ (全部加起來剛好 20 最好，你也可以改成 40 抽或 80 抽)
+        // ==========================================
+        const prizeConfig = [
+            { id: 'A', name: 'A賞 滑板 7 犽 模型', image: 'https://img.toy-people.com/member/177725888741_1200.png', total: 1 },
+            { id: 'B', name: 'B賞 小公仔', image: 'https://img.toy-people.com/member/17772588979_1200.png', total: 2 },
+            { id: 'C', name: 'C賞 橡膠製品收藏', image: 'https://img.toy-people.com/member/177725886949_1200.png', total: 5 },
+            { id: 'D', name: 'D賞 切模便條紙收藏', image: 'https://img.toy-people.com/member/177725887240_1200.png', total: 6 },
+            { id: 'E', name: 'E賞 超棒貼紙組', image: 'https://img.toy-people.com/member/177725891850_1200.png', total: 6 }
+        ];
+
+        // 最後賞（當所有籤都被抽完的那一刻，觸發最後一抽的人額外獲得）
+        const lastOnePrize = {
+            name: '最後賞 世誠穿過的內褲',
+            image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9_8yZs_SWFh5mknc-2Aj-MmKt18Po42mg8Q&s'
+        };
+
+        // ==========================================
+        // 以下是遊戲邏輯，建議不需要修改
+        // ==========================================
+        let remainingPrizes = {}; 
+        let drawPool = []; 
+        let currentSelectedTicket = null; 
+        let isDragging = false;
+        let startX = 0;
+        let pendingPrizeId = null; 
+        
+        // 替換原本的 isLastOneFlag，改為以下兩個狀態變數
+        let pendingLastOne = false; 
+        let isTearingLastOne = false; 
+
+        function initGame() {
+            const container = document.getElementById('prize-container');
+            container.innerHTML = '';
+            drawPool = [];
+            remainingPrizes = {};
+            currentSelectedTicket = null;
+            pendingLastOne = false;
+            isTearingLastOne = false;
+
+            prizeConfig.forEach(prize => {
+                remainingPrizes[prize.id] = prize.total;
+                for(let i = 0; i < prize.total; i++) {
+                    drawPool.push(prize.id);
+                }
+
+                const card = document.createElement('div');
+                card.className = 'prize-card';
+                card.id = `card-${prize.id}`;
+                card.innerHTML = `
+                    <img src="${prize.image}" alt="${prize.name}">
+                    <h3>${prize.name}</h3>
+                    <p>剩餘: <span id="count-${prize.id}" style="color:#fff; font-weight:bold;">${prize.total}</span> / ${prize.total}</p>
+                    <div class="sold-out-overlay" id="soldout-${prize.id}">已狩獵完畢</div>
+                `;
+                container.appendChild(card);
+            });
+
+            const lastCard = document.createElement('div');
+            lastCard.className = 'prize-card';
+            lastCard.innerHTML = `
+                <img src="${lastOnePrize.image}" alt="${lastOnePrize.name}">
+                <h3>${lastOnePrize.name}</h3>
+                <p style="color:#00e5ff;">包套專屬獎勵</p>
+            `;
+            container.appendChild(lastCard);
+
+            const ticketContainer = document.getElementById('tickets-container');
+            if(ticketContainer) {
+                ticketContainer.innerHTML = '';
+                const totalTickets = prizeConfig.reduce((sum, prize) => sum + prize.total, 0);
+                for(let i = 0; i < totalTickets; i++) {
+                    const ticket = document.createElement('div');
+                    ticket.className = 'ticket';
+                    ticket.innerHTML = i + 1; 
+                    ticket.dataset.index = i; 
+                    ticket.onclick = function() { selectTicket(this); };
+                    ticketContainer.appendChild(ticket);
+                }
+            }
+
+            updateUI();
+            setupTearInteraction();
+        }
+
+        function setupTearInteraction() {
+            const tearContainer = document.getElementById('tear-ticket-container');
+            tearContainer.addEventListener('mousedown', startDrag);
+            tearContainer.addEventListener('touchstart', startDrag, {passive: false});
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, {passive: false});
+            document.addEventListener('mouseup', handleMouseUp);
+            document.addEventListener('touchend', handleMouseUp);
+        }
+
+        function handleMouseUp(e) {
+            if (isDragging) endDrag(false); 
+        }
+
+        function startDrag(e) {
+            isDragging = true;
+            startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            document.getElementById('tear-ticket-cover').style.transition = 'none';
+            document.getElementById('tear-flap').style.transition = 'none';
+            
+            // 按下開始撕的時候，停止抖動，讓滑動體驗順暢
+            document.getElementById('tear-ticket-container').classList.remove('shake-intense');
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            e.preventDefault(); 
+            const currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+            const moveX = currentX - startX;
+            
+            if (moveX > 0) {
+                const cover = document.getElementById('tear-ticket-cover');
+                const flap = document.getElementById('tear-flap');
+                const container = document.getElementById('tear-ticket-container');
+                const maxDrag = container.offsetWidth;
+
+                let tearAmount = Math.min(moveX, maxDrag);
+                cover.style.clipPath = `inset(0 0 0 ${tearAmount}px)`;
+                let flapWidth = Math.min(tearAmount, 70); 
+                flap.style.width = `${flapWidth}px`;
+                flap.style.left = `${tearAmount - flapWidth}px`; 
+
+                if (moveX > maxDrag * 0.65) {
+                    isDragging = false;
+                    endDrag(true); 
+                }
+            }
+        }
+
+        function endDrag(isSuccess = false) {
+            if (!isDragging && isSuccess !== true) return;
+            isDragging = false;
+            
+            const cover = document.getElementById('tear-ticket-cover');
+            const flap = document.getElementById('tear-flap');
+            const maxDrag = document.getElementById('tear-ticket-container').offsetWidth;
+
+            if (isSuccess === true) {
+                cover.style.transition = 'clip-path 0.3s ease-in';
+                flap.style.transition = 'left 0.3s ease-in, opacity 0.2s ease-in';
+                cover.style.clipPath = `inset(0 0 0 100%)`; 
+                flap.style.left = `${maxDrag}px`; 
+                flap.style.opacity = '0'; 
+
+                setTimeout(() => { revealPrizeModal(); }, 600); 
+            } else {
+                cover.style.transition = 'clip-path 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                flap.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                cover.style.clipPath = `inset(0 0 0 0)`;
+                flap.style.width = '0px';
+                flap.style.left = '0px';
+            }
+        }
+
+        function selectTicket(ticketElement) {
+            if (ticketElement.classList.contains('opened')) return; 
+            if (drawPool.length === 0) {
+                alert("所有的獵物都已被狩獵完畢！");
+                return;
+            }
+
+            currentSelectedTicket = ticketElement;
+            const randomIndex = Math.floor(Math.random() * drawPool.length);
+            pendingPrizeId = drawPool[randomIndex];
+            drawPool.splice(randomIndex, 1);
+            remainingPrizes[pendingPrizeId]--;
+            
+            // 標記是否為第 20 抽 (抽出後獎池歸零)
+            pendingLastOne = (drawPool.length === 0);
+
+            document.getElementById('tear-ticket-base').innerText = pendingPrizeId;
+            const coverText = document.getElementById('tear-cover-text');
+            coverText.innerText = ticketElement.innerHTML;
+            coverText.style.fontSize = '60px'; // 恢復正常字體大小
+
+            const tearOverlay = document.getElementById('tear-overlay');
+            const cover = document.getElementById('tear-ticket-cover');
+            const flap = document.getElementById('tear-flap');
+            const container = document.getElementById('tear-ticket-container');
+            
+            // 如果是大獎 (A賞或B賞)，加上抖動特效預警！
+            if (pendingPrizeId === 'A' || pendingPrizeId === 'B') {
+                container.classList.add('shake-intense');
+            } else {
+                container.classList.remove('shake-intense');
+            }
+            
+            cover.style.transition = 'none';
+            flap.style.transition = 'none';
+            cover.style.clipPath = 'inset(0 0 0 0)';
+            flap.style.width = '0px';
+            flap.style.left = '0px';
+            flap.style.opacity = '1';
+            
+            tearOverlay.style.display = 'flex';
+        }
+
+        // 新增：觸發最後賞專屬撕籤畫面
+        function triggerLastOneTear() {
+            isTearingLastOne = true;
+            const tearOverlay = document.getElementById('tear-overlay');
+            const cover = document.getElementById('tear-ticket-cover');
+            const flap = document.getElementById('tear-flap');
+            const container = document.getElementById('tear-ticket-container');
+            const coverText = document.getElementById('tear-cover-text');
+
+            // 最後賞底層顯示 "賞" 或特殊符號
+            document.getElementById('tear-ticket-base').innerText = '內褲'; 
+            
+            // 封面文字改為 LASTONE!
+            coverText.innerText = 'LASTONE';
+            coverText.style.fontSize = '30px'; // 縮小字體以塞入框內
+
+            // 最後賞一定要劇烈抖動！
+            container.classList.add('shake-intense');
+
+            // 重置撕籤狀態
+            cover.style.transition = 'none';
+            flap.style.transition = 'none';
+            cover.style.clipPath = 'inset(0 0 0 0)';
+            flap.style.width = '0px';
+            flap.style.left = '0px';
+            flap.style.opacity = '1';
+
+            tearOverlay.style.display = 'flex';
+        }
+
+        function revealPrizeModal() {
+            document.getElementById('tear-overlay').style.display = 'none';
+            
+            // 如果剛才撕的是最後賞
+            if (isTearingLastOne) {
+                showModal(lastOnePrize);
+                isTearingLastOne = false;
+                return;
+            }
+
+            if (currentSelectedTicket) {
+                currentSelectedTicket.classList.add('opened');
+                currentSelectedTicket.innerHTML = pendingPrizeId;
+            }
+            const prizeInfo = prizeConfig.find(p => p.id === pendingPrizeId);
+            showModal(prizeInfo);
+            updateUI();
+            currentSelectedTicket = null;
+            pendingPrizeId = null;
+        }
+
+        function updateUI() {
+            document.getElementById('remain-count').innerText = drawPool.length;
+            prizeConfig.forEach(prize => {
+                const countSpan = document.getElementById(`count-${prize.id}`);
+                const soldOutOverlay = document.getElementById(`soldout-${prize.id}`);
+                if(countSpan) countSpan.innerText = remainingPrizes[prize.id];
+                if(remainingPrizes[prize.id] === 0 && soldOutOverlay) {
+                    soldOutOverlay.style.display = 'flex';
+                }
+            });
+        }
+
+        function showModal(prize) {
+            const modal = document.getElementById('result-modal');
+            document.getElementById('result-img').src = prize.image;
+            document.getElementById('result-name').innerText = prize.name;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+            
+            // 當關閉一般視窗後，如果是第 20 抽結束，自動跳出最後賞籤紙！
+            if (pendingLastOne) {
+                pendingLastOne = false;
+                setTimeout(() => {
+                    triggerLastOneTear();
+                }, 400); // 稍微延遲 0.4 秒，增加驚喜感
+            }
+        }
+
+        function resetGame() {
+            if(confirm("確定要捨棄當前進度，重新洗牌嗎？")) {
+                initGame();
+            }
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
